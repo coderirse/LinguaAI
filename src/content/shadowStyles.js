@@ -216,6 +216,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   font-family: var(--font-ui);
   pointer-events: auto;
   animation: lq-panel-in 0.24s var(--ease) both;
+  transition: box-shadow 0.18s var(--ease);
   outline: none;
 }
 .panel::before {
@@ -234,7 +235,9 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   touch-action: none;
 }
 .panel__head button, .panel__head a { cursor: pointer; }
-.panel.is-dragging { animation: none; box-shadow: var(--shadow-lg), 0 0 0 1px rgba(14, 117, 98, 0.24); }
+/* Keep the entrance animation untouched here: toggling a class that changes
+   animation would restart lq-panel-in on pointerup and flash the panel. */
+.panel.is-dragging { box-shadow: var(--shadow-lg), 0 0 0 1px rgba(14, 117, 98, 0.24); }
 .panel.is-dragging .panel__head { cursor: grabbing; }
 .panel__grip {
   display: inline-flex; align-items: center; justify-content: center; flex: none;

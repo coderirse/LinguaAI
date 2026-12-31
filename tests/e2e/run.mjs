@@ -276,6 +276,24 @@ try {
     await page.mouse.down();
     await page.mouse.move(start.x - 130, start.y - 95, { steps: 10 });
     await page.mouse.up();
+    const afterRelease = await page.evaluate(() => {
+      const root = document.querySelector('linguaai-panel')?.shadowRoot;
+      const el = root?.querySelector('.panel');
+      if (!el) return null;
+      const style = getComputedStyle(el);
+      const running = typeof el.getAnimations === 'function'
+        ? el.getAnimations().filter((a) => 'animationName' in a && (a.playState === 'running' || a.playState === 'pending')).length
+        : -1;
+      return { opacity: style.opacity, transform: style.transform, className: el.className, running };
+    });
+    assert.ok(afterRelease, 'panel should exist right after releasing the drag');
+    assert.equal(afterRelease.running, 0, `releasing the drag must not restart the panel entrance animation (running=${afterRelease.running})`);
+    assert.equal(afterRelease.opacity, '1', `panel must stay fully opaque right after releasing the drag (opacity=${afterRelease.opacity})`);
+    assert.ok(
+      afterRelease.transform === 'none' || afterRelease.transform === 'matrix(1, 0, 0, 1, 0, 0)',
+      `panel must not re-run the entrance transform after releasing the drag (transform=${afterRelease.transform})`,
+    );
+    assert.ok(!afterRelease.className.includes('is-dragging'), 'drag state class is removed on release');
     await sleep(180);
     const after = await panel.boundingBox();
     assert.ok(after.x < before.x - 100, `panel should move left by drag (before ${before.x}, after ${after.x})`);
