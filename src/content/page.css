@@ -1,0 +1,122 @@
+/*
+ * Styles for translations injected into the page DOM (not Shadow DOM).
+ * Strong !important values keep host page resets from flattening our blocks.
+ */
+
+[data-linguaai-translation] {
+  display: block !important;
+  position: static !important;
+  float: none !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 6px 0 12px !important;
+  padding: 0 !important;
+  color: inherit !important;
+  opacity: 0.86 !important;
+  font-family: inherit !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  font-size: inherit !important;
+  line-height: 1.72 !important;
+  letter-spacing: normal !important;
+  text-align: left !important;
+  text-indent: 0 !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  word-spacing: normal !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  list-style: none !important;
+  clear: both !important;
+  z-index: auto !important;
+  transform: none !important;
+  filter: none !important;
+  contain: none !important;
+  text-wrap: wrap !important;
+}
+
+html[data-linguaai-style="border"] [data-linguaai-translation]:not(.linguaai-translation-error) {
+  margin-left: 1px !important;
+  padding-left: 12px !important;
+  border-left: 2px solid #2a9d84 !important;
+}
+
+html[data-linguaai-style="underline"] [data-linguaai-translation]:not(.linguaai-translation-error) {
+  padding-bottom: 7px !important;
+  border-bottom: 1px solid rgba(14, 117, 98, 0.3) !important;
+  opacity: 0.9 !important;
+}
+
+html[data-linguaai-style="card"] [data-linguaai-translation]:not(.linguaai-translation-error) {
+  margin: 8px 0 13px !important;
+  padding: 9px 13px !important;
+  color: #20362e !important;
+  opacity: 1 !important;
+  background: #f6f2e9 !important;
+  border: 1px solid rgba(14, 117, 98, 0.16) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 2px rgba(20, 37, 31, 0.04) !important;
+}
+
+[data-linguaai-translation].linguaai-translation-error {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin: 4px 0 8px !important;
+  padding: 4px 8px !important;
+  color: #9b3d2e !important;
+  opacity: 1 !important;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  background: #fbeeea !important;
+  border: 1px solid rgba(181, 69, 53, 0.2) !important;
+  border-radius: 8px !important;
+  white-space: normal !important;
+}
+
+[data-linguaai-translation] .linguaai-retry-btn {
+  all: unset !important;
+  display: inline-block !important;
+  cursor: pointer !important;
+  color: #0e7562 !important;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  background: rgba(14, 117, 98, 0.1) !important;
+}
+
+[data-linguaai-translation] .linguaai-retry-btn:hover {
+  background: rgba(14, 117, 98, 0.18) !important;
+}
+
+[data-linguaai-translation] .linguaai-retry-btn:focus-visible {
+  outline: 2px solid #15927a !important;
+  outline-offset: 1px !important;
+}
+
+/* "仅译文": hide source blocks that have a sibling translation; inline-placement
+   sources (table cells, nested list items, mixed blocks) stay visible to avoid
+   hiding their translation child. "原文" hides all translations without cleanup. */
+html[data-linguaai-mode="translation"] [data-linguaai-src] {
+  display: none !important;
+}
+
+html[data-linguaai-mode="original"] [data-linguaai-translation] {
+  display: none !important;
+}

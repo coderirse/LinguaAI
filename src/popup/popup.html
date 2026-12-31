@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light">
+  <title>LinguaAI · 语境翻译</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Inline icon sprite: no external assets, safe under the MV3 extension CSP. -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-sliders" viewBox="0 0 24 24">
+      <path d="M4 7h9.5M18.5 7H20M4 17h2M11 17h9"/>
+      <circle cx="16" cy="7" r="2.2"/>
+      <circle cx="8.5" cy="17" r="2.2"/>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24">
+      <path d="M4.5 12h14M13 6.5l5.5 5.5L13 17.5"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M4.6 12.6l4.9 4.9L19.6 7"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8.6" y="8.6" width="10.9" height="10.9" rx="2.4"/>
+      <path d="M15.4 8.6V6.9a2.3 2.3 0 0 0-2.3-2.3H6.9a2.3 2.3 0 0 0-2.3 2.3v6.2a2.3 2.3 0 0 0 2.3 2.3h1.7"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M4.6 12a7.4 7.4 0 0 1 12.9-5l2.1 2.2"/>
+      <path d="M19.6 4.4v5h-5"/>
+      <path d="M19.4 12a7.4 7.4 0 0 1-12.9 5l-2.1-2.2"/>
+      <path d="M4.4 19.6v-5h5"/>
+    </symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24">
+      <rect x="7" y="7" width="10" height="10" rx="2.2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M11 3.4c.6 4.9 2.8 7.1 7.7 7.7-4.9.6-7.1 2.8-7.7 7.7-.6-4.9-2.8-7.1-7.7-7.7 4.9-.6 7.1-2.8 7.7-7.7Z" fill="currentColor" stroke="none"/>
+      <circle cx="18.7" cy="17.6" r="1.5" fill="currentColor" stroke="none" opacity=".72"/>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24">
+      <path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.3"/>
+      <path d="M3.7 12h16.6M12 3.7c2.6 2.5 3.9 5.2 3.9 8.3s-1.3 5.8-3.9 8.3c-2.6-2.5-3.9-5.2-3.9-8.3S9.4 6.2 12 3.7Z"/>
+    </symbol>
+    <symbol id="i-select" viewBox="0 0 24 24">
+      <path d="M8.5 4.5h7M8.5 19.5h7M12 4.5v15"/>
+    </symbol>
+    <symbol id="i-key" viewBox="0 0 24 24">
+      <circle cx="8.2" cy="15.4" r="4.1"/>
+      <path d="M11.2 12.5 19.5 4.2M16.2 7.5l2.2 2.2M13.7 10l2 2"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3.3 19 6v5.5c0 4.3-2.7 7.4-7 9.1-4.3-1.7-7-4.8-7-9.1V6l7-2.7Z"/>
+      <path d="M8.7 12.1l2.3 2.3 4.3-4.5"/>
+    </symbol>
+    <symbol id="i-toolbar" viewBox="0 0 24 24">
+      <rect x="3.4" y="5" width="17.2" height="14" rx="2.8"/>
+      <path d="M3.4 9.4h17.2"/>
+      <path d="M6.9 14.6h6.2M6.9 17.2h3.8"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10.4" width="14" height="9.6" rx="2.5"/>
+      <path d="M8.4 10.4V8a3.6 3.6 0 0 1 7.2 0v2.4"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M12 4.3 21 19.4H3L12 4.3Z"/>
+      <path d="M12 9.6v4.5"/>
+      <circle cx="12" cy="16.7" r=".95" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-spinner" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.4" opacity=".22"/>
+      <path d="M20.4 12A8.4 8.4 0 0 0 12 3.6"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 128 128" width="36" height="36" focusable="false">
+            <defs>
+              <linearGradient id="lq-brand-bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#12836C"/>
+                <stop offset="1" stop-color="#0A4E41"/>
+              </linearGradient>
+            </defs>
+            <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#lq-brand-bg)"/>
+            <path d="M25 33c0-6.6 5.4-12 12-12h39c11 0 20 9 20 20v31c0 10-8 18-18 18H57L38 106c-3.4 2.4-8 .3-8-4V33Z" fill="#F9F5EB"/>
+            <path d="M48.5 76 62.7 43.5c1.9-4.4 8.1-4.4 10 0L86 76" fill="none" stroke="#0B5647" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M54 65.5h27.5" fill="none" stroke="#0B5647" stroke-width="6.8" stroke-linecap="round"/>
+            <circle cx="100" cy="30" r="11" fill="#F0B45F"/>
+            <path d="M100 23.5v13M93.5 30h13" stroke="#12382F" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1 class="brand-name">LinguaAI</h1>
+          <p class="brand-tag">语境翻译</p>
+        </div>
+      </div>
+      <div class="masthead-tools">
+        <span class="status-pill" id="config-pill" data-state="pending" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="sr-only">AI 配置：</span><span id="config-pill-text">待配置</span>
+        </span>
+        <button type="button" class="icon-btn" id="settings-btn" aria-label="打开设置" title="设置">
+          <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="guide" id="setup-guide" hidden aria-labelledby="guide-title">
+        <span class="guide-seal" aria-hidden="true">
+          <svg class="icon" aria-hidden="true"><use href="#i-key"></use></svg>
+        </span>
+        <div class="guide-copy">
+          <h2 class="guide-title" id="guide-title">还差一步：连接你的 AI</h2>
+          <p class="guide-desc">填入自己的 API Key，译文直连你选择的服务商，Key 只保存在本机。</p>
+        </div>
+        <button type="button" class="btn btn-primary guide-cta" id="guide-cta">
+          <span>去配置 AI</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </section>
+
+      <section class="page-section" id="page-section" aria-labelledby="page-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="page-heading"><span class="section-no" aria-hidden="true">01</span>当前页面</h2>
+          <span class="chip" id="page-chip" data-tone="neutral">检查中</span>
+        </div>
+        <div class="page-card">
+          <div class="page-ident">
+            <span class="page-monogram" id="page-monogram" data-tone="jade" aria-hidden="true">…</span>
+            <div class="page-text">
+              <p class="page-title" id="page-title">正在读取当前页面…</p>
+              <p class="page-host" id="page-host">LinguaAI</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary page-btn" id="page-btn" disabled aria-describedby="page-note" aria-busy="true">
+            <span class="btn-icon" id="page-btn-icon"><svg class="icon is-spinning" aria-hidden="true"><use href="#i-spinner"></use></svg></span>
+            <span class="btn-label" id="page-btn-label">正在检查页面…</span>
+            <span class="btn-trailing" id="page-btn-trailing" hidden aria-hidden="true"><kbd class="kbd-inline">Alt+Shift+T</kbd></span>
+          </button>
+          <div class="page-alert" id="page-alert" role="alert" aria-live="assertive" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+            <span id="page-alert-text"></span>
+          </div>
+          <p class="page-note" id="page-note">
+            <span class="page-note-default" id="page-note-default" hidden>
+              <svg class="icon icon-hint" aria-hidden="true"><use href="#i-select"></use></svg>
+              <span>在网页中选中文字，点击旁边的「译」即可划词翻译；或按 <kbd>Alt+Shift+S</kbd>。</span>
+            </span>
+            <span class="page-note-state" id="page-note-state">正在确认页面是否可以翻译…</span>
+          </p>
+        </div>
+      </section>
+
+      <div class="lang-row">
+        <label class="lang-label" for="target-language">
+          <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
+          <span>译文语言</span>
+        </label>
+        <div class="lang-controls">
+          <span class="lang-feedback" id="lang-feedback" role="status" aria-live="polite" hidden></span>
+          <span class="select-wrap">
+            <select class="select" id="target-language" aria-label="译文语言"></select>
+            <svg class="icon select-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+          </span>
+        </div>
+      </div>
+
+      <section class="quick-section" id="quick-section" aria-labelledby="quick-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="quick-heading"><span class="section-no" aria-hidden="true">02</span>快速翻译</h2>
+          <span class="char-count" id="char-count" data-tone="normal"><span id="char-now">0</span> / 4000</span>
+        </div>
+        <div class="composer" id="composer">
+          <label class="sr-only" for="quick-input">要翻译的文本</label>
+          <textarea class="composer-input" id="quick-input" rows="3" maxlength="4000" placeholder="Paste a sentence or paragraph…" spellcheck="false" autocomplete="off" aria-describedby="char-count"></textarea>
+          <div class="composer-foot">
+            <span class="composer-hint"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg>支持 Markdown 排版</span>
+            <span class="composer-keys"><kbd>Ctrl</kbd><span aria-hidden="true">/</span><kbd>⌘</kbd><span aria-hidden="true">+</span><kbd>Enter</kbd></span>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <p class="quick-note" id="quick-note">译文只显示在当前弹窗，不会被保存。</p>
+          <button type="button" class="btn btn-primary quick-submit" id="quick-submit" disabled aria-label="翻译文本">
+            <span class="btn-icon" id="quick-btn-icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span>
+            <span class="btn-label" id="quick-btn-label">翻译</span>
+            <kbd class="btn-kbd" id="quick-btn-kbd" aria-hidden="true">Ctrl ↵</kbd>
+          </button>
+        </div>
+      </section>
+
+      <section class="result-card" id="result-card" hidden aria-labelledby="result-heading">
+        <div class="result-head">
+          <div class="result-meta">
+            <h2 class="result-heading" id="result-heading">译文</h2>
+            <span class="result-lang" id="result-lang">简体中文</span>
+            <span class="result-state" id="result-state" role="status" aria-live="polite" aria-atomic="true"></span>
+          </div>
+          <button type="button" class="btn btn-ghost copy-btn" id="copy-btn" aria-label="复制译文" disabled>
+            <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+            <svg class="icon icon-checked" aria-hidden="true"><use href="#i-check"></use></svg>
+            <span id="copy-label">复制</span>
+          </button>
+        </div>
+        <div class="result-body" id="result-body">
+          <div class="result-wait" id="result-wait" data-mode="loading" hidden>
+            <span class="result-wait-text" id="result-wait-text">正在翻译</span>
+            <span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+          <div class="lq-md" id="result-md" role="region" aria-label="翻译结果" aria-live="polite" aria-atomic="false" aria-busy="false"></div>
+        </div>
+        <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <section class="error-card" id="error-card" hidden role="alert" aria-live="assertive" aria-labelledby="error-title">
+        <span class="error-icon" aria-hidden="true">
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+        </span>
+        <div class="error-copy">
+          <p class="error-title" id="error-title">翻译没有完成</p>
+          <p class="error-msg" id="error-msg"></p>
+        </div>
+        <button type="button" class="btn btn-retry" id="retry-btn" aria-label="重试翻译">
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+          <span>重试</span>
+        </button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-keys">
+        <span class="footer-key"><kbd>Alt+Shift+S</kbd> 划词</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-key"><kbd>Alt+Shift+T</kbd> 整页</span>
+      </div>
+      <p class="footer-privacy">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+        <span>无广告 · 无追踪 · Key 仅存本机</span>
+      </p>
+    </footer>
+  </div>
+
+  <div class="sr-only" id="sr-status" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

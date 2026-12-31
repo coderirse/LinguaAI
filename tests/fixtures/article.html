@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Quiet Power of Reading Slowly — The Slow Reading Room</title>
+  <style>
+    :root {
+      --paper: #f7f3ea;
+      --ink: #1d2a25;
+      --soft: #55655d;
+      --line: rgba(29, 42, 37, 0.14);
+      --jade: #17695a;
+      --amber: #c98b3c;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 4%, rgba(213, 185, 137, 0.16), transparent 34rem),
+        radial-gradient(circle at 88% 20%, rgba(23, 105, 90, 0.07), transparent 30rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--line);
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--jade);
+      color: #f9f5eb;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+    nav { display: flex; align-items: center; gap: 24px; }
+    nav a {
+      color: var(--soft);
+      text-decoration: none;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+    }
+    nav a:hover { color: var(--jade); }
+    .subscribe-pill {
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      padding: 8px 16px;
+      color: var(--ink) !important;
+      font-weight: 600;
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 46px 28px 80px; }
+    article { max-width: 730px; margin: 0 auto; }
+    .article-head { text-align: center; margin-bottom: 34px; }
+    .kicker {
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #9a6b2f;
+      margin: 0 0 16px;
+    }
+    h1 {
+      font-size: clamp(38px, 6vw, 62px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+      margin: 0 0 18px;
+    }
+    .dek {
+      font-size: 19px;
+      line-height: 1.62;
+      color: var(--soft);
+      max-width: 580px;
+      margin: 0 auto;
+      font-style: italic;
+    }
+    .byline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 24px;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 12px;
+      color: var(--soft);
+    }
+    .avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #d9c7a6;
+      display: grid; place-items: center;
+      color: #4f3b1d; font-family: Georgia, serif; font-size: 11px; font-weight: 700;
+    }
+    .hero {
+      margin: 0 0 36px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #e8e1d2;
+      box-shadow: 0 20px 50px rgba(29, 42, 37, 0.1);
+    }
+    .hero-art {
+      height: 250px;
+      position: relative;
+      background:
+        radial-gradient(circle at 72% 38%, rgba(255, 244, 220, 0.9) 0 62px, transparent 64px),
+        linear-gradient(115deg, #173f37 0%, #1f5d50 38%, #c6a66e 38.5%, #e7d6b2 62%, #173f37 62.5%, #102e28 100%);
+    }
+    .hero-art::before {
+      content: "";
+      position: absolute; left: 9%; bottom: 26px; width: 34%; height: 92px;
+      background: repeating-linear-gradient(90deg, #f8f3e8 0 5px, #e8deca 5px 9px);
+      border-radius: 3px 7px 7px 3px;
+      transform: rotate(-7deg);
+      box-shadow: 0 12px 20px rgba(0, 0, 0, 0.24);
+    }
+    .hero-art::after {
+      content: ""; position: absolute; right: 9%; bottom: 30px; width: 23%; height: 76px;
+      border-radius: 50% 50% 6px 6px;
+      background: linear-gradient(160deg, #e6bd7a, #a67236);
+      box-shadow: 0 14px 24px rgba(0, 0, 0, 0.25);
+      transform: rotate(8deg);
+    }
+    figcaption {
+      padding: 10px 15px;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 11.5px;
+      color: #6f736e;
+      background: #f1ebde;
+    }
+    article p {
+      font-size: 18.5px;
+      line-height: 1.8;
+      margin: 0 0 24px;
+      color: #24332c;
+    }
+    article p.lead::first-letter {
+      float: left;
+      font-size: 68px;
+      line-height: 0.82;
+      padding: 8px 10px 0 0;
+      color: var(--jade);
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 29px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin: 42px 0 16px;
+      line-height: 1.25;
+    }
+    blockquote {
+      margin: 30px 0 34px;
+      padding: 6px 0 6px 24px;
+      border-left: 2px solid var(--amber);
+    }
+    blockquote p {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.45;
+      font-style: italic;
+      color: #213c33;
+    }
+    blockquote cite {
+      display: block;
+      margin-top: 10px;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #87775f;
+      font-style: normal;
+    }
+    article ul { margin: 0 0 26px; padding-left: 22px; }
+    article li { font-size: 18px; line-height: 1.75; margin: 0 0 10px; color: #283930; padding-left: 4px; }
+    article li::marker { color: var(--jade); }
+    code {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.87em;
+      background: #ece5d7;
+      border-radius: 5px;
+      padding: 2px 6px;
+    }
+    pre {
+      background: #172b26;
+      color: #e5efe9;
+      border-radius: 12px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      margin: 0 0 28px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    pre code { background: transparent; padding: 0; font-size: inherit; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 30px;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 13.5px;
+    }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+    th { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #7a6c57; background: rgba(29, 42, 37, 0.035); }
+    .note {
+      margin: 34px 0;
+      padding: 16px 18px;
+      border: 1px solid rgba(23, 105, 90, 0.18);
+      border-radius: 12px;
+      background: rgba(255, 253, 248, 0.6);
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #3e574d;
+    }
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 26px 28px 40px;
+      text-align: center;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 11.5px;
+      color: #7f8a84;
+    }
+    .hidden { display: none; }
+    .test-bar {
+      max-width: 730px; margin: 0 auto 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif; font-size: 12px; color: #6b776f;
+    }
+    .test-bar button { border: 1px solid var(--line); background: #fffdf8; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo"><span class="logo-mark">S</span> The Slow Reading Room</div>
+    <nav>
+      <a href="#essays">Essays</a>
+      <a href="#notes">Notes</a>
+      <a href="#about">About</a>
+      <a href="#subscribe" class="subscribe-pill">Subscribe</a>
+    </nav>
+  </header>
+  <main>
+    <div class="test-bar" translate="no">
+      <span>Issue 24 · A quiet corner for long-form reading</span>
+      <button id="like-button" type="button" onclick="document.getElementById('like-count').textContent = Number(document.getElementById('like-count').textContent) + 1">Appreciate <span id="like-count">12</span></button>
+    </div>
+    <article>
+      <header class="article-head">
+        <p class="kicker">Essay · 8 min read</p>
+        <h1>The Quiet Power of Reading Slowly</h1>
+        <p class="dek">In a world that rewards speed, the most valuable thing a reader can do is linger.</p>
+        <div class="byline" translate="no"><span class="avatar">M</span><span>By Mira Hale · December 18, 2026</span></div>
+      </header>
+      <figure class="hero">
+        <div class="hero-art" role="img" aria-label="An open book and a cup of tea on a quiet desk"></div>
+        <figcaption>A quiet desk, late afternoon.</figcaption>
+      </figure>
+      <p class="lead">We have been trained to read the way we scroll: fast, restlessly, always half-looking for the next thing. A sentence becomes an obstacle between two clicks. Yet the writers we return to are rarely in a hurry. They ask us to slow down, to hear the rhythm of a paragraph, and to let an idea settle before we judge it.</p>
+      <h2>Why pace changes everything</h2>
+      <p>When you read slowly, you give unfamiliar words room to reveal themselves. A phrase that looked ordinary on the first pass can turn out to carry the whole argument. The mind makes connections that speed would never allow, and comprehension stops feeling like extraction and starts feeling like conversation.</p>
+      <blockquote>
+        <p>Attention is the rarest form of generosity.</p>
+        <cite>Simone Weil</cite>
+      </blockquote>
+      <h2>Three small habits</h2>
+      <ul>
+        <li>Read the first paragraph twice: once for the sound, once for the sense.</li>
+        <li>Keep a pencil nearby and mark one sentence that surprises you.</li>
+        <li>Pause at the end of each section and summarize it in your own words.</li>
+      </ul>
+      <p>None of these habits takes much time. What they take is a willingness to be a little less efficient. In return, they make reading feel less like consumption and more like a practice—something you can get better at, and something that changes how you see.</p>
+      <p>The point is not to romanticize slowness. Some texts demand speed—a manual, a news brief, a quick reply. But when a piece of writing asks for your attention, the phrase <code>flow state</code> describes what happens: you lose track of the clock because you are fully where you are.</p>
+      <pre><code>const reading = {
+  pace: "slow",
+  attention: "full",
+};</code></pre>
+      <h2>A note on tools</h2>
+      <p>A good reading tool should disappear into the act of reading. It should come when called, explain just enough, and then get out of the way. The point of translation is not to replace the original, but to make it possible to stay with it a little longer.</p>
+      <table>
+        <thead><tr><th>Before</th><th>After</th></tr></thead>
+        <tbody>
+          <tr><td>Read to finish</td><td>Read to understand</td></tr>
+          <tr><td>Look up every word</td><td>Ask only when a word matters</td></tr>
+          <tr><td>Close the tab</td><td>Stay a little longer</td></tr>
+        </tbody>
+      </table>
+      <p>The best afternoons of reading are often the unplanned ones. You follow a footnote and discover serendipity: an essay that changes your mind, a phrase you keep hearing for days, a question you did not know you had.</p>
+      <p class="duplicate">Read slowly enough, and the page begins to answer.</p>
+      <p class="duplicate">Read slowly enough, and the page begins to answer.</p>
+      <p lang="zh-CN">这是一段中文说明，用来验证插件不会把已经是目标语言的内容再翻译一遍。</p>
+      <p class="hidden">Hidden text should never be translated.</p>
+      <div class="note">A small note for this demo page: the button, navigation, code block, and this box are also here to test what a good translator should leave alone.</div>
+      <button type="button">Subscribe to the newsletter</button>
+    </article>
+  </main>
+  <footer class="site-footer">© 2026 The Slow Reading Room · Made for people who still underline sentences.</footer>
+</body>
+</html>

@@ -1,0 +1,36 @@
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Private / local / credentials — never commit these
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.secret
+secrets/
+secrets.*
+private/
+*.local
+.claude/
+.codex/
+.idea/
+.vscode/
+
+# Local release artifacts (published via GitHub Releases instead)
+release/
+
+# Test / debug output
+tests/e2e/artifacts/
+tests/e2e/out-*.png
+tests/e2e/debug-*.mjs
+tests/e2e/debug-*.png
+tests/e2e/real-*.mjs
+tests/e2e/real-*.png
+tests/e2e/smoke.mjs
+tests/e2e/*.log
+tests/e2e/permission-result.json
+.tmp*
+
+.tmp/

@@ -1,0 +1,44 @@
+{
+  "name": "linguaai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "LinguaAI — 划词即译、整页双语对照的 Chrome AI 翻译扩展（自带 API Key，无广告、无追踪）",
+  "license": "MIT",
+  "homepage": "https://github.com/coderirse/LinguaAI#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coderirse/LinguaAI.git"
+  },
+  "bugs": {
+    "url": "https://github.com/coderirse/LinguaAI/issues"
+  },
+  "keywords": [
+    "chrome-extension",
+    "translation",
+    "bilingual",
+    "ai",
+    "openai",
+    "deepseek",
+    "mimo",
+    "anthropic",
+    "gemini",
+    "manifest-v3"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "icons": "node scripts/generate-icons.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "mock": "node scripts/mock-server.mjs",
+    "package": "node scripts/build.mjs && node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.58.0",
+    "sharp": "^0.34.5"
+  }
+}

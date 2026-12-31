@@ -1,0 +1,45 @@
+/* LinguaAI design tokens — paper, ink, jade, amber */
+:root {
+  color-scheme: light;
+  --lq-paper: #f5f1e8;
+  --lq-paper-deep: #ebe4d7;
+  --lq-surface: #fffdf8;
+  --lq-surface-soft: #faf7f0;
+  --lq-ink: #14251f;
+  --lq-ink-soft: #40544c;
+  --lq-ink-muted: #718079;
+  --lq-jade: #0e7562;
+  --lq-jade-deep: #0a5748;
+  --lq-jade-bright: #15927a;
+  --lq-jade-soft: #dcefe9;
+  --lq-jade-tint: #edf6f2;
+  --lq-mint: #9bd9c7;
+  --lq-amber: #d9963b;
+  --lq-amber-deep: #a66a1f;
+  --lq-amber-soft: #f6e8cf;
+  --lq-line: rgba(20, 37, 31, 0.11);
+  --lq-line-strong: rgba(20, 37, 31, 0.19);
+  --lq-danger: #b54535;
+  --lq-danger-soft: #f9e7e2;
+  --lq-success: #1e7a53;
+  --lq-success-soft: #e2f2ea;
+  --lq-shadow-sm: 0 1px 2px rgba(20, 37, 31, 0.05), 0 4px 14px rgba(20, 37, 31, 0.06);
+  --lq-shadow-md: 0 12px 32px rgba(20, 37, 31, 0.12), 0 2px 6px rgba(20, 37, 31, 0.06);
+  --lq-shadow-lg: 0 24px 70px rgba(15, 32, 27, 0.2), 0 6px 18px rgba(15, 32, 27, 0.08);
+  --lq-radius-xs: 8px;
+  --lq-radius-sm: 10px;
+  --lq-radius-md: 14px;
+  --lq-radius-lg: 20px;
+  --lq-radius-xl: 28px;
+  --lq-radius-pill: 999px;
+  --lq-font-ui: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --lq-font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --lq-font-mono: "Cascadia Code", "SFMono-Regular", "JetBrains Mono", Consolas, monospace;
+  --lq-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lq-ease: linear;
+  }
+}
