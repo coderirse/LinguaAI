@@ -20,6 +20,7 @@ const ICON_PATHS = {
   more: '<circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
   book: '<path d="M4 5.8A2.3 2.3 0 0 1 6.3 3.5H11v15.8H6.3A2.3 2.3 0 0 0 4 21.6V5.8ZM20 5.8a2.3 2.3 0 0 0-2.3-2.3H13v15.8h4.7A2.3 2.3 0 0 1 20 21.6V5.8Z"/>',
   grip: '<circle cx="9" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.5" fill="currentColor" stroke="none"/>',
+  resize: '<path d="M20 9.5V20H9.5"/><path d="M20 15.5V20h-4.5"/>',
 };
 
 export function icon(name, size = 18, className = '') {

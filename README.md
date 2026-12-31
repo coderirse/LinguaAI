@@ -30,6 +30,7 @@ Keys, translation cache, and preferences are stored only on your machine in `chr
 - The page title and containing sentence are included automatically as context (can be disabled), and the text goes straight to the model you selected.
 - Built-in quick follow-ups — **Give an example** (「给个例句」), **Explain usage** (「解释用法」), **Rephrase** (「换个说法」); for long text, **Summarize key points** (「总结要点」), **Explain difficult sentences** (「解释难句」), **Rephrase** (「换个说法」) — plus a free-form follow-up input, with multi-turn context preserved.
 - **The panel can be dragged freely**: hold any empty part of the header (or the six-dot handle) and drag it wherever it doesn't cover the content; it is always kept inside the viewport. Double-click the header to snap it back beside the selection. Dragging doesn't accidentally select text, close the panel, or re-send the request.
+- **The panel can be resized freely**: drag any edge or corner (there is a resize grip at the bottom-right) to change the width and height independently, at any ratio. Minimum size is 320 × 220, maximum is the viewport; the translation and chat area scrolls automatically, and the panel can be grown from the top/left edges as well as the bottom/right. Double-clicking the header restores both the default size and the anchored position.
 - One-click copy; `Esc`, clicking outside, or the close button dismisses the panel.
 
 ### Bilingual page translation for long reads
@@ -68,6 +69,10 @@ Model names change as providers update them, and **every model name in the setti
 | Selection translation (word) | Follow-ups and examples |
 | --- | --- |
 | ![Selection translation](docs/screenshots/02-selection-word.png) | ![Follow-ups](docs/screenshots/03-selection-chat.png) |
+
+| Resized wider and taller | Grown to fill the viewport |
+| --- | --- |
+| ![Resized panel](docs/screenshots/03c-selection-resized.png) | ![Panel at maximum size](docs/screenshots/03e-selection-resized-max.png) |
 
 | Bilingual page (sidebar style) | Translation-only mode |
 | --- | --- |
@@ -109,7 +114,7 @@ npm install
 npm run package
 ```
 
-This produces `release/linguaai-0.1.0.zip` and a directly loadable `release/linguaai-0.1.0/`. The extension runtime files are about 740 KB; the zip is about 5.4 MB (it additionally includes both READMEs and the screenshot docs). After extracting, follow the Option A steps and select the extracted directory.
+This produces `release/linguaai-0.1.0.zip` and a directly loadable `release/linguaai-0.1.0/`. The extension runtime files are about 760 KB; the zip is about 5.6 MB (it additionally includes both READMEs and the screenshot docs). After extracting, follow the Option A steps and select the extracted directory.
 
 ## Configure AI (about 1 minute the first time)
 
@@ -140,7 +145,7 @@ The extension only declares `optional_host_permissions` (http/https) and request
 - You can also choose **Translate immediately on selection** (「选中后直接翻译」), where the panel opens as soon as you release the mouse, or **Right-click or shortcut only** (「仅右键或快捷键」), which shows no floating button.
 - `Alt+Shift+S` or right-click → **Translate selected text with LinguaAI** (「用 LinguaAI 翻译选中文本」) translates the current selection directly.
 - In the panel you can copy, click a quick follow-up, or type your own question; `Esc` closes it.
-- If the panel covers the text, drag it away by holding any empty part of the header (there's a six-dot handle on the left); double-click the header to snap it back next to the selection.
+- If the panel covers the text, drag it away by holding any empty part of the header (there's a six-dot handle on the left); drag any edge, corner, or the bottom-right grip to resize it freely; double-click the header to restore both the default size and the position beside the selection.
 
 ### Full page
 
@@ -272,7 +277,7 @@ For more design details, see the [design document (in Chinese)](docs/plans/2026-
 > **Verification scope:** the end-to-end and provider-protocol tests below ran against local Mock servers, not paid API inference. Real-key MiMo authentication and model listing succeeded, but the inference call returned 402 (insufficient balance); real MiMo inference is still pending an account top-up.
 
 - **Unit tests**: 51 / 51 passing (settings and permission contract, Markdown XSS, prompts, marker parsing and paragraph backfill, SSE parsing, all three protocols, cache, retry, error classification, input validation, abort, connection test).
-- **End-to-end**: 33 / 33 passing (first install and onboarding, selection translation and context, copy, quick/free-form follow-ups, **free panel dragging / viewport clamping / double-click reset / feature usability after dragging**, trigger modes, full-page extraction and skip rules, bilingual/translation-only/original, collapse/clear, cache hits, missing-paragraph backfill, fallback when markers are missing, 429 error and retry, stop/resume, Anthropic, Gemini, the real action popup, setup guidance when unconfigured, settings-page tests for all three providers, excluded sites, and no uncaught runtime errors).
+- **End-to-end**: 34 / 34 passing (first install and onboarding, selection translation and context, copy, quick/free-form follow-ups, **free panel dragging / viewport clamping / double-click reset / feature usability after dragging**, **free-aspect resizing from edges and corners / opposite-edge anchoring / minimum size / viewport maximum / compact layout at narrow widths / content preserved and no duplicate requests while resizing / double-click restoring the default size**, trigger modes, full-page extraction and skip rules, bilingual/translation-only/original, collapse/clear, cache hits, missing-paragraph backfill, fallback when markers are missing, 429 error and retry, stop/resume, Anthropic, Gemini, the real action popup, setup guidance when unconfigured, settings-page tests for all three providers, excluded sites, and no uncaught runtime errors).
 - **Xiaomi MiMo**: With a real key, `GET /v1/models` returned 200 and the V2.6 model list; the inference request returned 402 because the account balance was insufficient. Added a friendly 402 message (with top-up guidance), the MiMo preset, `thinking: disabled` quick mode, and 2.6 model dropdown entries, and verified MiMo host authorization and the 402 message in real Chrome. After topping up, run `node tests/e2e/mimo-live-test.mjs` directly to complete real translation verification.
 - **Real sites**: Also spot-checked extraction/insertion on Wikipedia, Paul Graham's legacy `<br><br>` articles, and the Read Frog website with the local Mock; added hard-line-break paragraphing and `font-size`/color normalization for legacy layouts.
 - **Real Chrome**: Actually loaded the extension from this directory via **Load unpacked** (「加载未打包的扩展程序」) in Chrome 159 and verified the Mock connection, full-page bilingual translation, and the selection panel, plus the real MiMo host-permission prompt → **Allow**, save, and the 402 insufficient-balance message; the extension was left installed.

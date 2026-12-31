@@ -13,6 +13,40 @@ import { clamp, copyText, escapeHtml, isOurUiEvent } from './util.js';
 const WORD_CHIPS = ['给个例句', '解释用法', '换个说法'];
 const PASSAGE_CHIPS = ['总结要点', '解释难句', '换个说法'];
 
+const MIN_PANEL_WIDTH = 320;
+const MIN_PANEL_HEIGHT = 220;
+const PANEL_EDGE_MARGIN = 12;
+const COMPACT_PANEL_WIDTH = 360;
+const RESIZE_CURSORS = {
+  n: 'ns-resize',
+  s: 'ns-resize',
+  e: 'ew-resize',
+  w: 'ew-resize',
+  nw: 'nwse-resize',
+  ne: 'nesw-resize',
+  sw: 'nesw-resize',
+  se: 'nwse-resize',
+};
+
+/**
+ * Edge + corner resize handles. The scroll area is inset by 6px on the right
+ * (see .panel__scroll) so the east handle never sits on top of the scrollbar.
+ */
+function resizeHandlesMarkup() {
+  return `
+      <div class="panel__resizers" aria-hidden="true">
+        <span class="panel__resizer panel__resizer--n" data-resize="n"></span>
+        <span class="panel__resizer panel__resizer--s" data-resize="s"></span>
+        <span class="panel__resizer panel__resizer--e" data-resize="e"></span>
+        <span class="panel__resizer panel__resizer--w" data-resize="w"></span>
+        <span class="panel__resizer panel__resizer--nw" data-resize="nw"></span>
+        <span class="panel__resizer panel__resizer--ne" data-resize="ne"></span>
+        <span class="panel__resizer panel__resizer--sw" data-resize="sw"></span>
+        <span class="panel__resizer panel__resizer--se" data-resize="se"></span>
+        <span class="panel__resize-grip">${icon('resize', 13)}</span>
+      </div>`;
+}
+
 function kindMeta(kind, textLength) {
   if (kind === 'word') return { badge: '划词精译', label: '语境释义', word: true };
   if (kind === 'phrase') return { badge: '短语精译', label: '语境释义', word: true };
@@ -24,7 +58,7 @@ function kindMeta(kind, textLength) {
 function setupMarkup() {
   return `
     <section class="panel panel--setup" role="dialog" aria-label="连接你的 AI" tabindex="-1" data-panel>
-      <header class="panel__head" data-drag-handle title="按住顶部拖动窗口，双击复位">
+      <header class="panel__head" data-drag-handle title="按住顶部拖动窗口；拖动边缘或四角缩放；双击复位">
         <div class="panel__brand"><span class="panel__grip" aria-hidden="true">${icon('grip', 16)}</span>${brandMark(25)}<span class="panel__name">LinguaAI</span></div>
         <div class="panel__head-right"><button type="button" class="icon-btn" data-close aria-label="关闭">${icon('close', 17)}</button></div>
       </header>
@@ -43,7 +77,7 @@ function setupMarkup() {
           <button type="button" class="btn btn--ghost" data-close>稍后再说</button>
         </div>
         <p class="setup__note">${icon('shield', 14)}<span>Key 只保存在这台电脑的 Chrome 扩展存储里，网页脚本读不到它；扩展不包含任何统计代码。</span></p>
-      </div>
+      </div>${resizeHandlesMarkup()}
     </section>`;
 }
 
@@ -57,7 +91,7 @@ function mainMarkup(info) {
   const quoteAttrs = long ? 'type="button" aria-expanded="false"' : '';
   return `
     <section class="panel" role="dialog" aria-label="LinguaAI 划词翻译" tabindex="-1" data-panel>
-      <header class="panel__head" data-drag-handle title="按住顶部拖动窗口，双击复位">
+      <header class="panel__head" data-drag-handle title="按住顶部拖动窗口；拖动边缘或四角缩放；双击复位">
         <div class="panel__brand">
           <span class="panel__grip" aria-hidden="true">${icon('grip', 16)}</span>
           ${brandMark(25)}
@@ -106,7 +140,7 @@ function mainMarkup(info) {
       <footer class="panel__foot">
         <span>划词与追问只发送到你的 AI 服务商</span>
         <kbd>Esc</kbd>
-      </footer>
+      </footer>${resizeHandlesMarkup()}
     </section>`;
 }
 
@@ -132,6 +166,7 @@ export function createPanel({ onOpenSettings, onToast, onClose } = {}) {
   let resizeObserver = null;
   let initialRaw = '';
   let dragState = null;
+  let resizeState = null;
   let lastAnchorRect = null;
 
   function ensureHost() {
@@ -179,6 +214,7 @@ export function createPanel({ onOpenSettings, onToast, onClose } = {}) {
     els.openSettings = panelEl.querySelector('[data-open-settings]');
     els.openSettings?.addEventListener('click', () => onOpenSettings?.());
     bindDrag();
+    bindResize();
   }
 
   // ------------------------------------------------------------------
@@ -240,7 +276,10 @@ export function createPanel({ onOpenSettings, onToast, onClose } = {}) {
   }
 
   function resetPanelPosition() {
-    if (!panelEl || dragState) return;
+    if (!panelEl || dragState || resizeState) return;
+    panelEl.classList.remove('is-resized', 'is-resizing', 'is-compact');
+    panelEl.style.width = '';
+    panelEl.style.height = '';
     positionPanel(lastAnchorRect);
     keepInViewport();
   }
@@ -260,6 +299,125 @@ export function createPanel({ onOpenSettings, onToast, onClose } = {}) {
     });
   }
 
+  // ------------------------------------------------------------------
+  // Free resizing: drag an edge, corner or the bottom-right grip to any
+  // width/height ratio. The opposite edge stays anchored, size is clamped
+  // to sensible minimums and to the viewport, and the content area scrolls.
+  // ------------------------------------------------------------------
+  function updateCompact(width) {
+    if (!panelEl) return;
+    panelEl.classList.toggle('is-compact', width < COMPACT_PANEL_WIDTH);
+  }
+
+  function beginResize(event) {
+    if (!panelEl || !open) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const handle = event.currentTarget;
+    const dir = handle?.dataset?.resize;
+    if (!dir || !RESIZE_CURSORS[dir]) return;
+    event.preventDefault();
+    event.stopPropagation();
+    try {
+      handle.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Pointer capture is a nice-to-have; resizing still works while inside the handle.
+    }
+    const rect = panelEl.getBoundingClientRect();
+    const rootStyle = document.documentElement.style;
+    resizeState = {
+      pointerId: event.pointerId,
+      handle,
+      dir,
+      startX: event.clientX,
+      startY: event.clientY,
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+      cursor: RESIZE_CURSORS[dir],
+      prevCursor: rootStyle.cursor,
+      prevUserSelect: rootStyle.userSelect,
+    };
+    // Pin the current box before adding classes, so content doesn't reflow.
+    panelEl.style.width = `${Math.round(rect.width)}px`;
+    panelEl.style.height = `${Math.round(rect.height)}px`;
+    panelEl.style.left = `${Math.round(rect.left)}px`;
+    panelEl.style.top = `${Math.round(rect.top)}px`;
+    panelEl.classList.add('is-resized', 'is-resizing');
+    updateCompact(rect.width);
+    rootStyle.cursor = resizeState.cursor;
+    rootStyle.userSelect = 'none';
+  }
+
+  function moveResize(event) {
+    if (!resizeState || event.pointerId !== resizeState.pointerId || !panelEl) return;
+    const s = resizeState;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const margin = PANEL_EDGE_MARGIN;
+    const minWidth = Math.min(MIN_PANEL_WIDTH, Math.max(120, vw - margin * 2));
+    const minHeight = Math.min(MIN_PANEL_HEIGHT, Math.max(120, vh - margin * 2));
+    const maxWidth = Math.max(minWidth, vw - margin * 2);
+    const maxHeight = Math.max(minHeight, vh - margin * 2);
+    const dx = event.clientX - s.startX;
+    const dy = event.clientY - s.startY;
+    const right = s.left + s.width;
+    const bottom = s.top + s.height;
+    let left = s.left;
+    let top = s.top;
+    let width = s.width;
+    let height = s.height;
+    if (s.dir.includes('w')) {
+      width = clamp(s.width - dx, minWidth, Math.min(maxWidth, right - margin));
+      left = right - width;
+    } else if (s.dir.includes('e')) {
+      width = clamp(s.width + dx, minWidth, Math.min(maxWidth, vw - margin - s.left));
+    }
+    if (s.dir.includes('n')) {
+      height = clamp(s.height - dy, minHeight, Math.min(maxHeight, bottom - margin));
+      top = bottom - height;
+    } else if (s.dir.includes('s')) {
+      height = clamp(s.height + dy, minHeight, Math.min(maxHeight, vh - margin - s.top));
+    }
+    left = clamp(left, margin, Math.max(margin, vw - margin - width));
+    top = clamp(top, margin, Math.max(margin, vh - margin - height));
+    panelEl.style.left = `${Math.round(left)}px`;
+    panelEl.style.top = `${Math.round(top)}px`;
+    panelEl.style.width = `${Math.round(width)}px`;
+    panelEl.style.height = `${Math.round(height)}px`;
+    updateCompact(width);
+    event.preventDefault();
+  }
+
+  function endResize(event) {
+    if (!resizeState) return;
+    if (event && event.pointerId !== undefined && event.pointerId !== resizeState.pointerId) return;
+    const { handle, pointerId, prevCursor, prevUserSelect } = resizeState;
+    resizeState = null;
+    panelEl?.classList.remove('is-resizing');
+    const rootStyle = document.documentElement.style;
+    rootStyle.cursor = prevCursor || '';
+    rootStyle.userSelect = prevUserSelect || '';
+    try {
+      if (handle?.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId);
+    } catch {
+      // ignore lost capture
+    }
+    if (event) event.preventDefault();
+    keepInViewport();
+  }
+
+  function bindResize() {
+    if (!panelEl) return;
+    panelEl.querySelectorAll('[data-resize]').forEach((handle) => {
+      handle.addEventListener('pointerdown', beginResize);
+      handle.addEventListener('pointermove', moveResize);
+      handle.addEventListener('pointerup', endResize);
+      handle.addEventListener('pointercancel', endResize);
+      handle.addEventListener('lostpointercapture', () => endResize());
+    });
+  }
+
   function positionPanel(anchorRect) {
     if (!panelEl) return;
     const vw = window.innerWidth;
@@ -269,6 +427,7 @@ export function createPanel({ onOpenSettings, onToast, onClose } = {}) {
     panelEl.style.top = '12px';
     const width = Math.min(panelEl.offsetWidth || 396, vw - 24);
     const height = Math.min(panelEl.offsetHeight || 420, vh - 24);
+    updateCompact(width);
     let left;
     let top;
     if (anchorRect && anchorRect.width >= 0) {
@@ -288,11 +447,26 @@ export function createPanel({ onOpenSettings, onToast, onClose } = {}) {
   }
 
   function keepInViewport() {
-    if (!panelEl || !open || dragState) return;
+    if (!panelEl || !open || dragState || resizeState) return;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const rect = panelEl.getBoundingClientRect();
+    let rect = panelEl.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
+    if (panelEl.classList.contains('is-resized')) {
+      const maxWidth = Math.max(120, vw - PANEL_EDGE_MARGIN * 2);
+      const maxHeight = Math.max(120, vh - PANEL_EDGE_MARGIN * 2);
+      let clamped = false;
+      if (rect.width > maxWidth + 0.5) {
+        panelEl.style.width = `${Math.round(maxWidth)}px`;
+        clamped = true;
+      }
+      if (rect.height > maxHeight + 0.5) {
+        panelEl.style.height = `${Math.round(maxHeight)}px`;
+        clamped = true;
+      }
+      if (clamped) rect = panelEl.getBoundingClientRect();
+    }
+    updateCompact(rect.width);
     let left = rect.left;
     let top = rect.top;
     if (rect.right > vw - 12) left = vw - 12 - rect.width;
@@ -679,6 +853,7 @@ export function createPanel({ onOpenSettings, onToast, onClose } = {}) {
 
   function closeCurrent() {
     endDrag();
+    endResize();
     cancelActive();
     clearTimers();
     if (resizeObserver) {
@@ -714,7 +889,10 @@ export function createPanel({ onOpenSettings, onToast, onClose } = {}) {
     true,
   );
   window.addEventListener('resize', () => keepInViewport());
-  window.addEventListener('blur', () => endDrag());
+  window.addEventListener('blur', () => {
+    endDrag();
+    endResize();
+  });
 
   return {
     open(options) {

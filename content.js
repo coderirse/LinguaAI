@@ -67,7 +67,8 @@
     arrowUp: '<path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/>',
     more: '<circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
     book: '<path d="M4 5.8A2.3 2.3 0 0 1 6.3 3.5H11v15.8H6.3A2.3 2.3 0 0 0 4 21.6V5.8ZM20 5.8a2.3 2.3 0 0 0-2.3-2.3H13v15.8h4.7A2.3 2.3 0 0 1 20 21.6V5.8Z"/>',
-    grip: '<circle cx="9" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.5" fill="currentColor" stroke="none"/>'
+    grip: '<circle cx="9" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.5" fill="currentColor" stroke="none"/>',
+    resize: '<path d="M20 9.5V20H9.5"/><path d="M20 15.5V20h-4.5"/>'
   };
   function icon(name, size = 18, className = "") {
     const body = ICON_PATHS[name] || ICON_PATHS.spark;
@@ -310,11 +311,35 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   -webkit-user-select: none;
   touch-action: none;
 }
-.panel__head button, .panel__head a { cursor: pointer; }
+.panel__head button, .panel__head a { cursor: pointer; position: relative; z-index: 8; }
 /* Keep the entrance animation untouched here: toggling a class that changes
    animation would restart lq-panel-in on pointerup and flash the panel. */
 .panel.is-dragging { box-shadow: var(--shadow-lg), 0 0 0 1px rgba(14, 117, 98, 0.24); }
 .panel.is-dragging .panel__head { cursor: grabbing; }
+
+/* Free resizing: corner + edge handles, visible grip at the bottom-right. */
+.panel.is-resized { max-width: none; max-height: none; }
+.panel.is-resized .setup { flex: 1 1 auto; min-height: 0; }
+.panel.is-compact .panel__badge, .panel.is-compact .panel__lang { display: none; }
+.panel.is-resizing { box-shadow: var(--shadow-lg), 0 0 0 1px rgba(14, 117, 98, 0.28); user-select: none; -webkit-user-select: none; }
+.panel__resizers { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.panel__resizer { position: absolute; pointer-events: auto; touch-action: none; }
+.panel__resizer--n { top: 0; left: 16px; right: 16px; height: 7px; cursor: ns-resize; }
+.panel__resizer--s { bottom: 0; left: 16px; right: 16px; height: 9px; cursor: ns-resize; }
+.panel__resizer--e { right: 0; top: 16px; bottom: 16px; width: 6px; cursor: ew-resize; }
+.panel__resizer--w { left: 0; top: 16px; bottom: 16px; width: 7px; cursor: ew-resize; }
+.panel__resizer--nw { top: 0; left: 0; width: 16px; height: 16px; cursor: nwse-resize; }
+.panel__resizer--ne { top: 0; right: 0; width: 16px; height: 16px; cursor: nesw-resize; }
+.panel__resizer--sw { bottom: 0; left: 0; width: 16px; height: 16px; cursor: nesw-resize; }
+.panel__resizer--se { bottom: 0; right: 0; width: 20px; height: 20px; cursor: nwse-resize; }
+.panel__resize-grip {
+  position: absolute; right: 5px; bottom: 5px; width: 13px; height: 13px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ink-muted); opacity: 0.42; pointer-events: none;
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+.panel:hover .panel__resize-grip { opacity: 0.8; color: var(--jade); }
+.panel.is-resizing .panel__resize-grip { opacity: 1; color: var(--jade); }
 .panel__grip {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   width: 14px; height: 24px; margin: 0 -2px 0 -3px;
@@ -334,7 +359,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 .panel__lang { font-size: 11px; color: var(--ink-muted); white-space: nowrap; max-width: 106px; overflow: hidden; text-overflow: ellipsis; }
 .panel__scroll {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  padding: 14px 16px 12px;
+  padding: 14px 16px 12px; margin-right: 6px;
   scrollbar-width: thin; scrollbar-color: rgba(20, 37, 31, 0.22) transparent;
 }
 .panel__scroll::-webkit-scrollbar { width: 7px; }
@@ -481,7 +506,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 
 .panel__foot {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 15px 9px 16px; border-top: 1px solid rgba(20, 37, 31, 0.06);
+  padding: 8px 28px 9px 16px; border-top: 1px solid rgba(20, 37, 31, 0.06);
   background: linear-gradient(180deg, rgba(250, 247, 240, 0.5), rgba(250, 247, 240, 0.95));
   font-size: 10.5px; color: var(--ink-muted); line-height: 1.45;
 }
@@ -1200,6 +1225,34 @@ kbd {
   // src/content/panel.js
   var WORD_CHIPS = ["\u7ED9\u4E2A\u4F8B\u53E5", "\u89E3\u91CA\u7528\u6CD5", "\u6362\u4E2A\u8BF4\u6CD5"];
   var PASSAGE_CHIPS = ["\u603B\u7ED3\u8981\u70B9", "\u89E3\u91CA\u96BE\u53E5", "\u6362\u4E2A\u8BF4\u6CD5"];
+  var MIN_PANEL_WIDTH = 320;
+  var MIN_PANEL_HEIGHT = 220;
+  var PANEL_EDGE_MARGIN = 12;
+  var COMPACT_PANEL_WIDTH = 360;
+  var RESIZE_CURSORS = {
+    n: "ns-resize",
+    s: "ns-resize",
+    e: "ew-resize",
+    w: "ew-resize",
+    nw: "nwse-resize",
+    ne: "nesw-resize",
+    sw: "nesw-resize",
+    se: "nwse-resize"
+  };
+  function resizeHandlesMarkup() {
+    return `
+      <div class="panel__resizers" aria-hidden="true">
+        <span class="panel__resizer panel__resizer--n" data-resize="n"></span>
+        <span class="panel__resizer panel__resizer--s" data-resize="s"></span>
+        <span class="panel__resizer panel__resizer--e" data-resize="e"></span>
+        <span class="panel__resizer panel__resizer--w" data-resize="w"></span>
+        <span class="panel__resizer panel__resizer--nw" data-resize="nw"></span>
+        <span class="panel__resizer panel__resizer--ne" data-resize="ne"></span>
+        <span class="panel__resizer panel__resizer--sw" data-resize="sw"></span>
+        <span class="panel__resizer panel__resizer--se" data-resize="se"></span>
+        <span class="panel__resize-grip">${icon("resize", 13)}</span>
+      </div>`;
+  }
   function kindMeta(kind, textLength) {
     if (kind === "word") return { badge: "\u5212\u8BCD\u7CBE\u8BD1", label: "\u8BED\u5883\u91CA\u4E49", word: true };
     if (kind === "phrase") return { badge: "\u77ED\u8BED\u7CBE\u8BD1", label: "\u8BED\u5883\u91CA\u4E49", word: true };
@@ -1210,7 +1263,7 @@ kbd {
   function setupMarkup() {
     return `
     <section class="panel panel--setup" role="dialog" aria-label="\u8FDE\u63A5\u4F60\u7684 AI" tabindex="-1" data-panel>
-      <header class="panel__head" data-drag-handle title="\u6309\u4F4F\u9876\u90E8\u62D6\u52A8\u7A97\u53E3\uFF0C\u53CC\u51FB\u590D\u4F4D">
+      <header class="panel__head" data-drag-handle title="\u6309\u4F4F\u9876\u90E8\u62D6\u52A8\u7A97\u53E3\uFF1B\u62D6\u52A8\u8FB9\u7F18\u6216\u56DB\u89D2\u7F29\u653E\uFF1B\u53CC\u51FB\u590D\u4F4D">
         <div class="panel__brand"><span class="panel__grip" aria-hidden="true">${icon("grip", 16)}</span>${brandMark(25)}<span class="panel__name">LinguaAI</span></div>
         <div class="panel__head-right"><button type="button" class="icon-btn" data-close aria-label="\u5173\u95ED">${icon("close", 17)}</button></div>
       </header>
@@ -1229,7 +1282,7 @@ kbd {
           <button type="button" class="btn btn--ghost" data-close>\u7A0D\u540E\u518D\u8BF4</button>
         </div>
         <p class="setup__note">${icon("shield", 14)}<span>Key \u53EA\u4FDD\u5B58\u5728\u8FD9\u53F0\u7535\u8111\u7684 Chrome \u6269\u5C55\u5B58\u50A8\u91CC\uFF0C\u7F51\u9875\u811A\u672C\u8BFB\u4E0D\u5230\u5B83\uFF1B\u6269\u5C55\u4E0D\u5305\u542B\u4EFB\u4F55\u7EDF\u8BA1\u4EE3\u7801\u3002</span></p>
-      </div>
+      </div>${resizeHandlesMarkup()}
     </section>`;
   }
   function mainMarkup(info) {
@@ -1240,7 +1293,7 @@ kbd {
     const quoteAttrs = long ? 'type="button" aria-expanded="false"' : "";
     return `
     <section class="panel" role="dialog" aria-label="LinguaAI \u5212\u8BCD\u7FFB\u8BD1" tabindex="-1" data-panel>
-      <header class="panel__head" data-drag-handle title="\u6309\u4F4F\u9876\u90E8\u62D6\u52A8\u7A97\u53E3\uFF0C\u53CC\u51FB\u590D\u4F4D">
+      <header class="panel__head" data-drag-handle title="\u6309\u4F4F\u9876\u90E8\u62D6\u52A8\u7A97\u53E3\uFF1B\u62D6\u52A8\u8FB9\u7F18\u6216\u56DB\u89D2\u7F29\u653E\uFF1B\u53CC\u51FB\u590D\u4F4D">
         <div class="panel__brand">
           <span class="panel__grip" aria-hidden="true">${icon("grip", 16)}</span>
           ${brandMark(25)}
@@ -1289,7 +1342,7 @@ kbd {
       <footer class="panel__foot">
         <span>\u5212\u8BCD\u4E0E\u8FFD\u95EE\u53EA\u53D1\u9001\u5230\u4F60\u7684 AI \u670D\u52A1\u5546</span>
         <kbd>Esc</kbd>
-      </footer>
+      </footer>${resizeHandlesMarkup()}
     </section>`;
   }
   function createPanel({ onOpenSettings, onToast, onClose } = {}) {
@@ -1311,6 +1364,7 @@ kbd {
     let resizeObserver = null;
     let initialRaw = "";
     let dragState = null;
+    let resizeState = null;
     let lastAnchorRect = null;
     function ensureHost() {
       if (host && host.isConnected) return;
@@ -1352,6 +1406,7 @@ kbd {
       els.openSettings = panelEl.querySelector("[data-open-settings]");
       els.openSettings?.addEventListener("click", () => onOpenSettings?.());
       bindDrag();
+      bindResize();
     }
     function canStartDrag(event) {
       if (!panelEl || !open) return false;
@@ -1403,7 +1458,10 @@ kbd {
       if (event) event.preventDefault();
     }
     function resetPanelPosition() {
-      if (!panelEl || dragState) return;
+      if (!panelEl || dragState || resizeState) return;
+      panelEl.classList.remove("is-resized", "is-resizing", "is-compact");
+      panelEl.style.width = "";
+      panelEl.style.height = "";
       positionPanel(lastAnchorRect);
       keepInViewport();
     }
@@ -1421,6 +1479,112 @@ kbd {
         resetPanelPosition();
       });
     }
+    function updateCompact(width) {
+      if (!panelEl) return;
+      panelEl.classList.toggle("is-compact", width < COMPACT_PANEL_WIDTH);
+    }
+    function beginResize(event) {
+      if (!panelEl || !open) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      const handle = event.currentTarget;
+      const dir = handle?.dataset?.resize;
+      if (!dir || !RESIZE_CURSORS[dir]) return;
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        handle.setPointerCapture?.(event.pointerId);
+      } catch {
+      }
+      const rect = panelEl.getBoundingClientRect();
+      const rootStyle = document.documentElement.style;
+      resizeState = {
+        pointerId: event.pointerId,
+        handle,
+        dir,
+        startX: event.clientX,
+        startY: event.clientY,
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        cursor: RESIZE_CURSORS[dir],
+        prevCursor: rootStyle.cursor,
+        prevUserSelect: rootStyle.userSelect
+      };
+      panelEl.style.width = `${Math.round(rect.width)}px`;
+      panelEl.style.height = `${Math.round(rect.height)}px`;
+      panelEl.style.left = `${Math.round(rect.left)}px`;
+      panelEl.style.top = `${Math.round(rect.top)}px`;
+      panelEl.classList.add("is-resized", "is-resizing");
+      updateCompact(rect.width);
+      rootStyle.cursor = resizeState.cursor;
+      rootStyle.userSelect = "none";
+    }
+    function moveResize(event) {
+      if (!resizeState || event.pointerId !== resizeState.pointerId || !panelEl) return;
+      const s = resizeState;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const margin = PANEL_EDGE_MARGIN;
+      const minWidth = Math.min(MIN_PANEL_WIDTH, Math.max(120, vw - margin * 2));
+      const minHeight = Math.min(MIN_PANEL_HEIGHT, Math.max(120, vh - margin * 2));
+      const maxWidth = Math.max(minWidth, vw - margin * 2);
+      const maxHeight = Math.max(minHeight, vh - margin * 2);
+      const dx = event.clientX - s.startX;
+      const dy = event.clientY - s.startY;
+      const right = s.left + s.width;
+      const bottom = s.top + s.height;
+      let left = s.left;
+      let top = s.top;
+      let width = s.width;
+      let height = s.height;
+      if (s.dir.includes("w")) {
+        width = clamp(s.width - dx, minWidth, Math.min(maxWidth, right - margin));
+        left = right - width;
+      } else if (s.dir.includes("e")) {
+        width = clamp(s.width + dx, minWidth, Math.min(maxWidth, vw - margin - s.left));
+      }
+      if (s.dir.includes("n")) {
+        height = clamp(s.height - dy, minHeight, Math.min(maxHeight, bottom - margin));
+        top = bottom - height;
+      } else if (s.dir.includes("s")) {
+        height = clamp(s.height + dy, minHeight, Math.min(maxHeight, vh - margin - s.top));
+      }
+      left = clamp(left, margin, Math.max(margin, vw - margin - width));
+      top = clamp(top, margin, Math.max(margin, vh - margin - height));
+      panelEl.style.left = `${Math.round(left)}px`;
+      panelEl.style.top = `${Math.round(top)}px`;
+      panelEl.style.width = `${Math.round(width)}px`;
+      panelEl.style.height = `${Math.round(height)}px`;
+      updateCompact(width);
+      event.preventDefault();
+    }
+    function endResize(event) {
+      if (!resizeState) return;
+      if (event && event.pointerId !== void 0 && event.pointerId !== resizeState.pointerId) return;
+      const { handle, pointerId, prevCursor, prevUserSelect } = resizeState;
+      resizeState = null;
+      panelEl?.classList.remove("is-resizing");
+      const rootStyle = document.documentElement.style;
+      rootStyle.cursor = prevCursor || "";
+      rootStyle.userSelect = prevUserSelect || "";
+      try {
+        if (handle?.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId);
+      } catch {
+      }
+      if (event) event.preventDefault();
+      keepInViewport();
+    }
+    function bindResize() {
+      if (!panelEl) return;
+      panelEl.querySelectorAll("[data-resize]").forEach((handle) => {
+        handle.addEventListener("pointerdown", beginResize);
+        handle.addEventListener("pointermove", moveResize);
+        handle.addEventListener("pointerup", endResize);
+        handle.addEventListener("pointercancel", endResize);
+        handle.addEventListener("lostpointercapture", () => endResize());
+      });
+    }
     function positionPanel(anchorRect) {
       if (!panelEl) return;
       const vw = window.innerWidth;
@@ -1430,6 +1594,7 @@ kbd {
       panelEl.style.top = "12px";
       const width = Math.min(panelEl.offsetWidth || 396, vw - 24);
       const height = Math.min(panelEl.offsetHeight || 420, vh - 24);
+      updateCompact(width);
       let left;
       let top;
       if (anchorRect && anchorRect.width >= 0) {
@@ -1448,11 +1613,26 @@ kbd {
       panelEl.style.visibility = "";
     }
     function keepInViewport() {
-      if (!panelEl || !open || dragState) return;
+      if (!panelEl || !open || dragState || resizeState) return;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const rect = panelEl.getBoundingClientRect();
+      let rect = panelEl.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+      if (panelEl.classList.contains("is-resized")) {
+        const maxWidth = Math.max(120, vw - PANEL_EDGE_MARGIN * 2);
+        const maxHeight = Math.max(120, vh - PANEL_EDGE_MARGIN * 2);
+        let clamped = false;
+        if (rect.width > maxWidth + 0.5) {
+          panelEl.style.width = `${Math.round(maxWidth)}px`;
+          clamped = true;
+        }
+        if (rect.height > maxHeight + 0.5) {
+          panelEl.style.height = `${Math.round(maxHeight)}px`;
+          clamped = true;
+        }
+        if (clamped) rect = panelEl.getBoundingClientRect();
+      }
+      updateCompact(rect.width);
       let left = rect.left;
       let top = rect.top;
       if (rect.right > vw - 12) left = vw - 12 - rect.width;
@@ -1803,6 +1983,7 @@ kbd {
     }
     function closeCurrent() {
       endDrag();
+      endResize();
       cancelActive();
       clearTimers();
       if (resizeObserver) {
@@ -1835,7 +2016,10 @@ kbd {
       true
     );
     window.addEventListener("resize", () => keepInViewport());
-    window.addEventListener("blur", () => endDrag());
+    window.addEventListener("blur", () => {
+      endDrag();
+      endResize();
+    });
     return {
       open(options) {
         if (!options?.configured) {

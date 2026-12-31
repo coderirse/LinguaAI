@@ -331,6 +331,180 @@ try {
     assert.ok(Math.abs(resetBox.x - before.x) < 30, `double-click should restore the original x (before ${before.x}, reset ${resetBox.x})`);
     const resetStillOpen = await page.locator('linguaai-panel').locator('.panel').count();
     assert.equal(resetStillOpen, 1);
+  });
+
+  await check('拖动边缘或四角可自由缩放面板，限制最小与视口尺寸，双击复位', async () => {
+    const panel = page.locator('linguaai-panel').locator('.panel');
+    const header = page.locator('linguaai-panel').locator('.panel__head');
+    const defaultBox = await panel.boundingBox();
+    assert.ok(defaultBox, 'panel should be visible for resizing');
+    assert.equal(await page.locator('linguaai-panel').locator('.panel.is-resized').count(), 0, 'panel starts at its default size');
+    assert.equal(await page.locator('linguaai-panel').locator('.panel__resize-grip').count(), 1, 'resize grip is rendered');
+    const viewport = page.viewportSize();
+
+    // Move the panel to a roomy spot so growth in every direction is measurable.
+    const headerStart = await header.boundingBox();
+    const hx = headerStart.x + headerStart.width * 0.56;
+    const hy = headerStart.y + headerStart.height / 2;
+    await page.mouse.move(hx, hy);
+    await page.mouse.down();
+    await page.mouse.move(hx - (defaultBox.x - 120), hy - (defaultBox.y - 20), { steps: 10 });
+    await page.mouse.up();
+    await sleep(160);
+    const base = await panel.boundingBox();
+    assert.ok(Math.abs(base.x - 120) <= 3 && Math.abs(base.y - 20) <= 3, `panel should be at the chosen working position (got ${base.x}, ${base.y})`);
+    const growX = 110;
+    const growY = Math.min(80, Math.floor(viewport.height - 12 - (base.y + base.height) - 8));
+    assert.ok(growY >= 24, `test setup needs room below the panel (room=${growY})`);
+
+    // Drag the bottom-right grip: width and height both change, top-left is anchored.
+    const se = await page.locator('linguaai-panel').locator('.panel__resizer--se').boundingBox();
+    assert.ok(se, 'bottom-right resize handle should exist');
+    const seStart = { x: se.x + se.width / 2, y: se.y + se.height / 2 };
+    await page.mouse.move(seStart.x, seStart.y);
+    await page.mouse.down();
+    await page.mouse.move(seStart.x + growX, seStart.y + growY, { steps: 12 });
+    await page.mouse.up();
+    const afterResizeRelease = await page.evaluate(() => {
+      const root = document.querySelector('linguaai-panel')?.shadowRoot;
+      const el = root?.querySelector('.panel');
+      if (!el) return null;
+      const running = typeof el.getAnimations === 'function'
+        ? el.getAnimations().filter((a) => 'animationName' in a && (a.playState === 'running' || a.playState === 'pending')).length
+        : -1;
+      return { opacity: getComputedStyle(el).opacity, running, className: el.className };
+    });
+    assert.ok(afterResizeRelease, 'panel should exist right after releasing the resize');
+    assert.equal(afterResizeRelease.running, 0, 'releasing a resize must not replay the entrance animation');
+    assert.equal(afterResizeRelease.opacity, '1', 'panel stays fully opaque after resizing');
+    assert.ok(afterResizeRelease.className.includes('is-resized'), 'panel switches to resized mode');
+    await sleep(140);
+    const grown = await panel.boundingBox();
+    assert.ok(Math.abs(grown.width - (base.width + growX)) <= 3, `bottom-right resize should widen by ~${growX} (base ${base.width}, now ${grown.width})`);
+    assert.ok(Math.abs(grown.height - (base.height + growY)) <= 3, `bottom-right resize should heighten by ~${growY} (base ${base.height}, now ${grown.height})`);
+    assert.ok(Math.abs(grown.x - base.x) <= 2 && Math.abs(grown.y - base.y) <= 2, 'bottom-right resize keeps the top-left anchor');
+    const layout = await page.evaluate(() => {
+      const root = document.querySelector('linguaai-panel')?.shadowRoot;
+      const el = root?.querySelector('.panel');
+      const scroll = root?.querySelector('.panel__scroll');
+      const foot = root?.querySelector('.panel__foot');
+      const r = el.getBoundingClientRect();
+      const fr = foot.getBoundingClientRect();
+      return {
+        scrollOverflow: getComputedStyle(scroll).overflowY,
+        scrollHeightPx: scroll.clientHeight,
+        footerInside: fr.bottom <= r.bottom + 1,
+        stillHasContent: root.querySelector('[data-result]')?.textContent.includes('机缘巧合'),
+      };
+    });
+    assert.equal(layout.scrollOverflow, 'auto', 'content area remains scrollable after resizing');
+    assert.ok(layout.scrollHeightPx > 40, `content area keeps a usable height after growth (${layout.scrollHeightPx})`);
+    assert.equal(layout.footerInside, true, 'footer stays inside the resized panel');
+    assert.equal(layout.stillHasContent, true, 'resizing must not lose the translation content');
+    mock.reset();
+    await page.locator('linguaai-panel').locator('[data-copy]').click();
+    await sleep(150);
+    assert.equal(mock.requests.length, 0, 'resizing/clicking after resize must not trigger a new request');
+    await screenshot(page, '03c-selection-resized.png');
+
+    // Drag the left edge: the right edge stays put and the panel widens leftwards.
+    const leftHandle = await page.locator('linguaai-panel').locator('.panel__resizer--w').boundingBox();
+    assert.ok(leftHandle, 'left edge resize handle should exist');
+    const leftX = leftHandle.x + leftHandle.width / 2;
+    const leftY = leftHandle.y + Math.min(leftHandle.height / 2, 110);
+    await page.mouse.move(leftX, leftY);
+    await page.mouse.down();
+    await page.mouse.move(leftX - 50, leftY, { steps: 8 });
+    await page.mouse.up();
+    await sleep(140);
+    const wider = await panel.boundingBox();
+    assert.ok(Math.abs(wider.width - (grown.width + 50)) <= 3, `left-edge resize should widen by ~50 (was ${grown.width}, now ${wider.width})`);
+    assert.ok(Math.abs(wider.x - (grown.x - 50)) <= 3, `left-edge resize moves the left edge left (was ${grown.x}, now ${wider.x})`);
+    assert.ok(Math.abs(wider.x + wider.width - (grown.x + grown.width)) <= 2, 'left-edge resize keeps the right edge anchored');
+
+    // Drag the right edge: the left edge stays put and the panel widens rightwards.
+    const rightHandle = await page.locator('linguaai-panel').locator('.panel__resizer--e').boundingBox();
+    assert.ok(rightHandle, 'right edge resize handle should exist');
+    const rightX = rightHandle.x + rightHandle.width / 2;
+    const rightY = rightHandle.y + Math.min(rightHandle.height / 2, 110);
+    await page.mouse.move(rightX, rightY);
+    await page.mouse.down();
+    await page.mouse.move(rightX + 40, rightY, { steps: 8 });
+    await page.mouse.up();
+    await sleep(140);
+    const widerRight = await panel.boundingBox();
+    assert.ok(Math.abs(widerRight.width - (wider.width + 40)) <= 3, `right-edge resize should widen by ~40 (was ${wider.width}, now ${widerRight.width})`);
+    assert.ok(Math.abs(widerRight.x - wider.x) <= 2, `right-edge resize keeps the left edge anchored (was ${wider.x}, now ${widerRight.x})`);
+    const handleLayout = await page.evaluate(() => {
+      const root = document.querySelector('linguaai-panel')?.shadowRoot;
+      const el = root?.querySelector('.panel');
+      const scroll = root?.querySelector('.panel__scroll');
+      const handle = root?.querySelector('.panel__resizer--e');
+      const e = el.getBoundingClientRect();
+      const s = scroll.getBoundingClientRect();
+      const h = handle.getBoundingClientRect();
+      return { handleLeft: h.left, scrollRight: s.right, panelRight: e.right };
+    });
+    assert.ok(handleLayout.scrollRight <= handleLayout.handleLeft + 1, `the east handle must not cover the scrollbar (handle starts at ${handleLayout.handleLeft}, scroll ends at ${handleLayout.scrollRight})`);
+
+    // Shrink far past the minimum: clamps at 320 x 220 and stays in the viewport.
+    const se2 = await page.locator('linguaai-panel').locator('.panel__resizer--se').boundingBox();
+    await page.mouse.move(se2.x + se2.width / 2, se2.y + se2.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(10, 10, { steps: 15 });
+    await page.mouse.up();
+    await sleep(140);
+    const minimal = await panel.boundingBox();
+    assert.ok(minimal.width >= 319 && minimal.width <= 325, `width clamps at the 320px minimum (got ${minimal.width})`);
+    assert.ok(minimal.height >= 219 && minimal.height <= 225, `height clamps at the 220px minimum (got ${minimal.height})`);
+    assert.ok(minimal.x >= 11 && minimal.y >= 11, 'panel stays inside the viewport at minimum size');
+    const compact = await page.evaluate(() => {
+      const root = document.querySelector('linguaai-panel')?.shadowRoot;
+      const el = root?.querySelector('.panel');
+      const scroll = root?.querySelector('.panel__scroll');
+      const foot = root?.querySelector('.panel__foot');
+      const r = el.getBoundingClientRect();
+      return {
+        compact: el.classList.contains('is-compact'),
+        badgeVisible: Boolean(root.querySelector('.panel__badge')?.getClientRects().length),
+        scrollHeightPx: scroll.clientHeight,
+        footerInside: foot.getBoundingClientRect().bottom <= r.bottom + 1,
+      };
+    });
+    assert.equal(compact.compact, true, 'narrow panel hides optional header chips');
+    assert.equal(compact.badgeVisible, false, 'badge is hidden at compact width');
+    assert.ok(compact.scrollHeightPx > 40, `content area keeps a usable height at minimum size (${compact.scrollHeightPx})`);
+    assert.equal(compact.footerInside, true, 'footer stays visible at minimum size');
+    await screenshot(page, '03d-selection-resized-min.png');
+
+    // Expand far past the bottom-right corner: clamps to the viewport.
+    const se3 = await page.locator('linguaai-panel').locator('.panel__resizer--se').boundingBox();
+    await page.mouse.move(se3.x + se3.width / 2, se3.y + se3.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(viewport.width - 1, viewport.height - 1, { steps: 15 });
+    await page.mouse.up();
+    await sleep(140);
+    const maxBox = await panel.boundingBox();
+    assert.ok(maxBox.x >= 11 && maxBox.y >= 11, 'panel keeps its top-left margin when grown to the max');
+    assert.ok(maxBox.x + maxBox.width <= viewport.width - 11, `panel width stays inside the viewport (right=${maxBox.x + maxBox.width}, viewport=${viewport.width})`);
+    assert.ok(maxBox.y + maxBox.height <= viewport.height - 11, `panel height stays inside the viewport (bottom=${maxBox.y + maxBox.height}, viewport=${viewport.height})`);
+    await screenshot(page, '03e-selection-resized-max.png');
+
+    // Double-clicking the header resets both position and size to the default state.
+    const headerBox = await header.boundingBox();
+    await page.mouse.dblclick(headerBox.x + headerBox.width * 0.56, headerBox.y + headerBox.height / 2);
+    await sleep(260);
+    const restored = await panel.boundingBox();
+    assert.ok(Math.abs(restored.x - defaultBox.x) <= 3 && Math.abs(restored.y - defaultBox.y) <= 3, `double-click restores the anchored position (default ${defaultBox.x},${defaultBox.y}, restored ${restored.x},${restored.y})`);
+    assert.ok(Math.abs(restored.width - defaultBox.width) <= 3 && Math.abs(restored.height - defaultBox.height) <= 3, `double-click restores the default size (default ${defaultBox.width}x${defaultBox.height}, restored ${restored.width}x${restored.height})`);
+    assert.equal(await page.locator('linguaai-panel').locator('.panel.is-resized').count(), 0, 'resized mode is cleared on reset');
+    assert.equal(await page.locator('linguaai-panel').locator('.panel.is-compact').count(), 0, 'compact mode is cleared on reset');
+    const cleanup = await page.evaluate(() => ({
+      cursor: document.documentElement.style.cursor,
+      userSelect: document.documentElement.style.userSelect,
+    }));
+    assert.equal(cleanup.cursor, '', 'temporary resize cursor is cleaned up from the page');
+    assert.equal(cleanup.userSelect, '', 'temporary user-select lock is cleaned up from the page');
 
     await page.locator('linguaai-panel').locator('[data-ask-input]').press('Escape');
     await waitPanelClosed(page);

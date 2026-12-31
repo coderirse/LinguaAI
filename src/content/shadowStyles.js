@@ -234,11 +234,35 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   -webkit-user-select: none;
   touch-action: none;
 }
-.panel__head button, .panel__head a { cursor: pointer; }
+.panel__head button, .panel__head a { cursor: pointer; position: relative; z-index: 8; }
 /* Keep the entrance animation untouched here: toggling a class that changes
    animation would restart lq-panel-in on pointerup and flash the panel. */
 .panel.is-dragging { box-shadow: var(--shadow-lg), 0 0 0 1px rgba(14, 117, 98, 0.24); }
 .panel.is-dragging .panel__head { cursor: grabbing; }
+
+/* Free resizing: corner + edge handles, visible grip at the bottom-right. */
+.panel.is-resized { max-width: none; max-height: none; }
+.panel.is-resized .setup { flex: 1 1 auto; min-height: 0; }
+.panel.is-compact .panel__badge, .panel.is-compact .panel__lang { display: none; }
+.panel.is-resizing { box-shadow: var(--shadow-lg), 0 0 0 1px rgba(14, 117, 98, 0.28); user-select: none; -webkit-user-select: none; }
+.panel__resizers { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.panel__resizer { position: absolute; pointer-events: auto; touch-action: none; }
+.panel__resizer--n { top: 0; left: 16px; right: 16px; height: 7px; cursor: ns-resize; }
+.panel__resizer--s { bottom: 0; left: 16px; right: 16px; height: 9px; cursor: ns-resize; }
+.panel__resizer--e { right: 0; top: 16px; bottom: 16px; width: 6px; cursor: ew-resize; }
+.panel__resizer--w { left: 0; top: 16px; bottom: 16px; width: 7px; cursor: ew-resize; }
+.panel__resizer--nw { top: 0; left: 0; width: 16px; height: 16px; cursor: nwse-resize; }
+.panel__resizer--ne { top: 0; right: 0; width: 16px; height: 16px; cursor: nesw-resize; }
+.panel__resizer--sw { bottom: 0; left: 0; width: 16px; height: 16px; cursor: nesw-resize; }
+.panel__resizer--se { bottom: 0; right: 0; width: 20px; height: 20px; cursor: nwse-resize; }
+.panel__resize-grip {
+  position: absolute; right: 5px; bottom: 5px; width: 13px; height: 13px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ink-muted); opacity: 0.42; pointer-events: none;
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+.panel:hover .panel__resize-grip { opacity: 0.8; color: var(--jade); }
+.panel.is-resizing .panel__resize-grip { opacity: 1; color: var(--jade); }
 .panel__grip {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   width: 14px; height: 24px; margin: 0 -2px 0 -3px;
@@ -258,7 +282,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 .panel__lang { font-size: 11px; color: var(--ink-muted); white-space: nowrap; max-width: 106px; overflow: hidden; text-overflow: ellipsis; }
 .panel__scroll {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  padding: 14px 16px 12px;
+  padding: 14px 16px 12px; margin-right: 6px;
   scrollbar-width: thin; scrollbar-color: rgba(20, 37, 31, 0.22) transparent;
 }
 .panel__scroll::-webkit-scrollbar { width: 7px; }
@@ -405,7 +429,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 
 .panel__foot {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 15px 9px 16px; border-top: 1px solid rgba(20, 37, 31, 0.06);
+  padding: 8px 28px 9px 16px; border-top: 1px solid rgba(20, 37, 31, 0.06);
   background: linear-gradient(180deg, rgba(250, 247, 240, 0.5), rgba(250, 247, 240, 0.95));
   font-size: 10.5px; color: var(--ink-muted); line-height: 1.45;
 }
